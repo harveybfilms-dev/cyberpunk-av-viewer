@@ -1,0 +1,202 @@
+[
+ {
+  "vehicle": "Militech Manticore",
+  "liveries": [
+   {
+    "livery": "Barghest (Kurtz)",
+    "file": "models/militech-manticore-barghest-kurtz.glb",
+    "kb": 1768
+   },
+   {
+    "livery": "Default",
+    "file": "models/militech-manticore-default.glb",
+    "kb": 1353
+   },
+   {
+    "livery": "DumDum",
+    "file": "models/militech-manticore-dumdum.glb",
+    "kb": 1353
+   },
+   {
+    "livery": "Militech",
+    "file": "models/militech-manticore-militech.glb",
+    "kb": 1353
+   },
+   {
+    "livery": "NCPD",
+    "file": "models/militech-manticore-ncpd.glb",
+    "kb": 1621
+   },
+   {
+    "livery": "NUSA",
+    "file": "models/militech-manticore-nusa.glb",
+    "kb": 1677
+   },
+   {
+    "livery": "Trauma Team",
+    "file": "models/militech-manticore-trauma-team.glb",
+    "kb": 1501
+   }
+  ]
+ },
+ {
+  "vehicle": "Rayfield Excalibur",
+  "liveries": [
+   {
+    "livery": "Arasaka",
+    "file": "models/rayfield-excalibur-arasaka.glb",
+    "kb": 981
+   },
+   {
+    "livery": "Default",
+    "file": "models/rayfield-excalibur-default.glb",
+    "kb": 1376
+   },
+   {
+    "livery": "Delamain",
+    "file": "models/rayfield-excalibur-delamain.glb",
+    "kb": 931
+   },
+   {
+    "livery": "NUSA",
+    "file": "models/rayfield-excalibur-nusa.glb",
+    "kb": 1504
+   },
+   {
+    "livery": "Premium",
+    "file": "models/rayfield-excalibur-premium.glb",
+    "kb": 876
+   },
+   {
+    "livery": "Saburo Arasaka",
+    "file": "models/rayfield-excalibur-saburo-arasaka.glb",
+    "kb": 951
+   }
+  ]
+ },
+ {
+  "vehicle": "Space Force One",
+  "liveries": [
+   {
+    "livery": "NUSA",
+    "file": "models/space-force-one-nusa.glb",
+    "kb": 2688
+   }
+  ]
+ },
+ {
+  "vehicle": "Zetatech Atlus",
+  "liveries": [
+   {
+    "livery": "Arasaka",
+    "file": "models/zetatech-atlus-arasaka.glb",
+    "kb": 746
+   },
+   {
+    "livery": "Default",
+    "file": "models/zetatech-atlus-default.glb",
+    "kb": 646
+   },
+   {
+    "livery": "FIA",
+    "file": "models/zetatech-atlus-fia.glb",
+    "kb": 1258
+   },
+   {
+    "livery": "N54 News",
+    "file": "models/zetatech-atlus-n54-news.glb",
+    "kb": 656
+   },
+   {
+    "livery": "NCPD",
+    "file": "models/zetatech-atlus-ncpd.glb",
+    "kb": 758
+   },
+   {
+    "livery": "Stealth",
+    "file": "models/zetatech-atlus-stealth.glb",
+    "kb": 546
+   },
+   {
+    "livery": "Trauma Team",
+    "file": "models/zetatech-atlus-trauma-team.glb",
+    "kb": 871
+   }
+  ]
+ },
+ {
+  "vehicle": "Zetatech Surveyor",
+  "liveries": [
+   {
+    "livery": "Arasaka",
+    "file": "models/zetatech-surveyor-arasaka.glb",
+    "kb": 833
+   },
+   {
+    "livery": "Default",
+    "file": "models/zetatech-surveyor-default.glb",
+    "kb": 789
+   },
+   {
+    "livery": "Kang Tao",
+    "file": "models/zetatech-surveyor-kang-tao.glb",
+    "kb": 789
+   },
+   {
+    "livery": "MaxTac Camo",
+    "file": "models/zetatech-surveyor-maxtac-camo.glb",
+    "kb": 909
+   },
+   {
+    "livery": "MaxTac Prologue",
+    "file": "models/zetatech-surveyor-maxtac-prologue.glb",
+    "kb": 912
+   },
+   {
+    "livery": "MaxTac",
+    "file": "models/zetatech-surveyor-maxtac.glb",
+    "kb": 911
+   }
+  ]
+ },
+ {
+  "vehicle": "Zetatech Valgus",
+  "liveries": [
+   {
+    "livery": "Arasaka",
+    "file": "models/zetatech-valgus-arasaka.glb",
+    "kb": 2422
+   },
+   {
+    "livery": "Border Patrol",
+    "file": "models/zetatech-valgus-border-patrol.glb",
+    "kb": 2514
+   },
+   {
+    "livery": "Default",
+    "file": "models/zetatech-valgus-default.glb",
+    "kb": 1823
+   },
+   {
+    "livery": "MaxTac",
+    "file": "models/zetatech-valgus-maxtac.glb",
+    "kb": 2529
+   },
+   {
+    "livery": "NUSA Desert",
+    "file": "models/zetatech-valgus-nusa-desert.glb",
+    "kb": 2713
+   },
+   {
+    "livery": "Rusted",
+    "file": "models/zetatech-valgus-rusted.glb",
+    "kb": 2268
+   },
+   {
+    "livery": "Valgus",
+    "file": "models/zetatech-valgus-valgus.glb",
+    "kb": 2434
+   }
+  ]
+ }
+]

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#07060d">
+<link rel="icon" href="data:,">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Cyberpunk AV Viewer</title>
+<style>
+:root{--cy:#00f0ff;--mg:#ff2a8a;--ye:#fcee0a;--bg:#07060d}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:#e8e8f0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 12px 8px;background:linear-gradient(#07060dee,#07060d00);pointer-events:none}
+.top>*{pointer-events:auto}
+h1{margin:0 0 2px;font-size:11px;letter-spacing:.28em;color:var(--ye);font-weight:700;text-transform:uppercase}
+#title{font-size:20px;font-weight:700;line-height:1.15;text-shadow:0 0 14px #00f0ff55}
+#title small{display:block;font-size:13px;font-weight:600;color:var(--cy);letter-spacing:.05em}
+#info{font-size:11px;color:#9a9ab0;margin-top:3px}
+.panel{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(env(safe-area-inset-bottom) + 10px);background:linear-gradient(#07060d00,#07060df2 28%)}
+.row{display:flex;gap:8px;overflow-x:auto;padding:4px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;touch-action:pan-x}
+.row::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid #2c2a44;background:#14122299;color:#c9c9dc;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600;white-space:nowrap;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer}
+.chip.on{border-color:var(--cy);color:#001418;background:var(--cy);box-shadow:0 0 14px #00f0ff66}
+.chip.liv.on{border-color:var(--mg);background:var(--mg);color:#fff;box-shadow:0 0 14px #ff2a8a77}
+.ctl{display:flex;gap:8px;margin-top:4px}
+.btn{flex:1;border:1px solid #2c2a44;background:#141222cc;color:#e8e8f0;border-radius:12px;padding:11px 6px;font-size:14px;font-weight:700;cursor:pointer}
+.btn.on{border-color:var(--ye);color:var(--ye);box-shadow:0 0 12px #fcee0a44}
+.btn:active{transform:scale(.97)}
+#load{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);text-align:center;font-size:13px;color:var(--cy);letter-spacing:.12em;text-transform:uppercase;pointer-events:none;transition:opacity .2s}
+#bar{width:180px;height:3px;background:#222;margin-top:8px;border-radius:2px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cy),var(--mg))}
+#hint{position:fixed;left:0;right:0;top:19%;text-align:center;font-size:12px;color:#8888a0;pointer-events:none;opacity:0;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><h1>Night City · AV Hangar</h1><div id="title"></div><div id="info"></div></div>
+<div id="load"><div id="lt">Loading</div><div id="bar"><i></i></div></div>
+<div id="hint">Drag to orbit · pinch to zoom · two fingers to pan</div>
+<div class="panel">
+  <div class="row" id="veh"></div>
+  <div class="row" id="liv"></div>
+  <div class="ctl">
+    <button class="btn" id="prev">‹ Prev</button>
+    <button class="btn on" id="spin">⟳ Auto-rotate</button>
+    <button class="btn" id="reset">Reset view</button>
+    <button class="btn" id="next">Next ›</button>
+  </div>
+</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+import {RoomEnvironment} from './lib/RoomEnvironment.js';
+import {MeshoptDecoder} from './lib/meshopt_decoder.mjs';
+
+const $=id=>document.getElementById(id);
+const canvas=$('c');
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:new URLSearchParams(location.search).has('shot')});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x07060d);
+scene.fog=new THREE.Fog(0x07060d,40,110);
+const pm=new THREE.PMREMGenerator(renderer);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity=0.9;
+
+// studio lights: warm key, cyan + magenta cyberpunk rims
+const key=new THREE.DirectionalLight(0xfff1e0,2.2);key.position.set(8,14,10);scene.add(key);
+const rimC=new THREE.DirectionalLight(0x00f0ff,1.8);rimC.position.set(-12,5,-8);scene.add(rimC);
+const rimM=new THREE.DirectionalLight(0xff2a8a,1.6);rimM.position.set(12,3,-10);scene.add(rimM);
+scene.add(new THREE.HemisphereLight(0x8fa8ff,0x201030,0.35));
+
+// floor: dark disc + neon grid
+const floor=new THREE.Mesh(new THREE.CircleGeometry(60,64),new THREE.MeshStandardMaterial({color:0x0a0912,roughness:.9,metalness:0,envMapIntensity:.15}));
+floor.rotation.x=-Math.PI/2;scene.add(floor);
+const grid=new THREE.GridHelper(120,60,0x00f0ff,0x1b1840);grid.position.y=.01;grid.material.transparent=true;grid.material.opacity=.35;scene.add(grid);
+const ring=new THREE.Mesh(new THREE.RingGeometry(9.8,10,96),new THREE.MeshBasicMaterial({color:0xff2a8a,side:THREE.DoubleSide,transparent:true,opacity:.7}));
+ring.rotation.x=-Math.PI/2;ring.position.y=.02;scene.add(ring);
+
+const camera=new THREE.PerspectiveCamera(40,1,.1,500);
+const controls=new OrbitControls(camera,canvas);
+controls.enableDamping=true;controls.dampingFactor=.08;
+controls.screenSpacePanning=true;
+controls.autoRotate=true;controls.autoRotateSpeed=1.6;
+controls.maxPolarAngle=Math.PI*0.52;
+controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+controls.zoomSpeed=1.1;
+canvas.addEventListener('pointerdown',()=>{});
+
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(cur)frameDist()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));
+
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+let cur=null,radius=5,center=new THREE.Vector3(),flat=[],idx=0,token=0;
+const cache=new Map();
+
+function frameDist(){const f=Math.min(camera.fov,camera.fov*camera.aspect)*Math.PI/180;return radius/Math.sin(f/2)*0.85}
+function resetView(){
+  const d=frameDist();
+  controls.target.copy(center);
+  camera.position.set(center.x+d*.7,center.y+d*.38,center.z+d*.62);
+  controls.minDistance=radius*.35;controls.maxDistance=radius*6;
+  controls.update();
+}
+function dispose(o){o.traverse(n=>{if(n.isMesh){n.geometry.dispose();const ms=Array.isArray(n.material)?n.material:[n.material];ms.forEach(m=>{for(const k in m){const v=m[k];if(v&&v.isTexture)v.dispose()}m.dispose()})}})}
+
+async function show(i){
+  idx=(i+flat.length)%flat.length;const e=flat[idx];const my=++token;
+  history.replaceState(null,'','#'+encodeURIComponent(e.slug));
+  $('title').innerHTML=`${e.vehicle}<small>${e.livery}</small>`;
+  $('info').textContent=`${(e.kb/1024).toFixed(1)} MB download`;
+  document.querySelectorAll('#veh .chip').forEach(c=>c.classList.toggle('on',c.dataset.v===e.vehicle));
+  renderLiv(e.vehicle);
+  $('load').style.opacity=1;$('lt').textContent='Loading';$('bar').firstChild.style.width='0';
+  try{
+    const gltf=await new Promise((res,rej)=>loader.load(e.file,res,x=>{if(x.total)$('bar').firstChild.style.width=(100*x.loaded/x.total)+'%'},rej));
+    if(my!==token){dispose(gltf.scene);return}
+    if(cur){scene.remove(cur);dispose(cur)}
+    cur=gltf.scene;
+    const box=new THREE.Box3().setFromObject(cur);
+    // sit on the floor, centred on the pad
+    const c=box.getCenter(new THREE.Vector3());
+    cur.position.x-=c.x;cur.position.z-=c.z;cur.position.y-=box.min.y-0.35;
+    scene.add(cur);
+    const b2=new THREE.Box3().setFromObject(cur);
+    const sph=b2.getBoundingSphere(new THREE.Sphere());
+    radius=sph.radius;center.copy(sph.center);
+    ring.scale.setScalar(radius*1.15/10);
+    const k=Math.max(.5,radius/6);floor.scale.set(k,k,k);grid.scale.set(k,1,k);floor.position.y=0;grid.position.y=.01;
+    camera.near=Math.max(.05,radius*.02);camera.far=radius*120;camera.updateProjectionMatrix();
+    scene.fog.near=radius*5;scene.fog.far=radius*18;
+    let tris=0;cur.traverse(n=>{if(n.isMesh){const g=n.geometry;tris+=(g.index?g.index.count:g.attributes.position.count)/3}});
+    $('info').textContent=`${(e.kb/1024).toFixed(1)} MB · ${Math.round(tris/1000)}k triangles`;
+    resetView();
+    $('load').style.opacity=0;
+  }catch(err){console.error(err);if(my===token)$('lt').textContent='Failed to load'}
+}
+
+function renderLiv(v){
+  const L=$('liv');L.innerHTML='';
+  flat.filter(x=>x.vehicle===v).forEach(x=>{
+    const b=document.createElement('button');b.className='chip liv'+(x.slug===flat[idx].slug?' on':'');b.textContent=x.livery;
+    b.onclick=()=>show(flat.indexOf(x));L.appendChild(b);
+    if(x.slug===flat[idx].slug)requestAnimationFrame(()=>b.scrollIntoView({inline:'center',block:'nearest'}));
+  });
+}
+
+const groups=await (await fetch('models.json')).json();
+for(const g of groups)for(const l of g.liveries){flat.push({vehicle:g.vehicle,livery:l.livery,file:l.file,kb:l.kb,slug:l.file.replace(/^models\/|\.glb$/g,'')})}
+for(const g of groups){const b=document.createElement('button');b.className='chip';b.dataset.v=g.vehicle;b.textContent=g.vehicle;
+  b.onclick=()=>show(flat.findIndex(x=>x.vehicle===g.vehicle));$('veh').appendChild(b)}
+
+$('spin').onclick=e=>{controls.autoRotate=!controls.autoRotate;e.currentTarget.classList.toggle('on',controls.autoRotate)};
+$('reset').onclick=()=>resetView();
+$('prev').onclick=()=>show(idx-1);$('next').onclick=()=>show(idx+1);
+controls.addEventListener('start',()=>{$('hint').style.opacity=0});
+
+resize();
+renderer.setAnimationLoop(()=>{controls.update();renderer.render(scene,camera)});
+const h=decodeURIComponent(location.hash.slice(1));
+const start=Math.max(0,flat.findIndex(x=>x.slug===h));
+$('hint').style.opacity=1;setTimeout(()=>$('hint').style.opacity=0,4500);
+show(start);
+window.__ready=()=>!!cur&&$('load').style.opacity==='0';
+window.__show=show;
+</script>
+</body>
+</html>
